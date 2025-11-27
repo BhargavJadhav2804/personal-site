@@ -27,14 +27,10 @@
             onComplete: () => {
                 isLogin = !isLogin;
                 if (isLogin) {
-                    loginForm.classList.remove('hidden');
-                    signupForm.classList.add('hidden');
                     toggleText.innerHTML = "Don't have an account? <span class='text-[#D9FF00] font-bold ml-1'>Join Waitlist</span>";
                     formTitle.textContent = "Welcome Back";
                     formDesc.textContent = "Enter your credentials to access your dashboard.";
                 } else {
-                    signupForm.classList.remove('hidden');
-                    loginForm.classList.add('hidden');
                     toggleText.innerHTML = "Already have an account? <span class='text-[#D9FF00] font-bold ml-1'>Sign In</span>";
                     formTitle.textContent = "Create Account";
                     formDesc.textContent = "Join the network to start tracking products.";
@@ -83,7 +79,7 @@
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Unbounded:wght@200;300;400;500;600;700;900&display=swap" rel="stylesheet">
     
     <!-- GSAP -->
@@ -156,7 +152,7 @@
             </div>
 
             <!-- Login Form -->
-            <form bind:this={loginForm} class="space-y-5">
+            <form bind:this={loginForm} class="space-y-5" class:form-hidden={!isLogin}>
                 <div>
                     <label class="input-label">Email Address</label>
                     <input type="email" class="auth-input" placeholder="name@example.com" required>
@@ -180,7 +176,7 @@
             </form>
 
             <!-- Sign Up Form (Hidden by default) -->
-            <form bind:this={signupForm} class="space-y-5 hidden">
+            <form bind:this={signupForm} class="space-y-5" class:form-hidden={isLogin}>
                 <div>
                     <label class="input-label">Full Name</label>
                     <input type="text" class="auth-input" placeholder="Jane Doe" required>
@@ -379,8 +375,8 @@
         transition: opacity 0.5s ease-out;
     }
 
-    /* Hidden class for form toggle */
-    :global(.hidden) {
+    /* Hidden class for form toggle - scoped to this component */
+    .form-hidden {
         display: none;
     }
 </style>
