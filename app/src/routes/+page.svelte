@@ -410,22 +410,24 @@
 <!-- Navbar -->
 <nav class="fixed top-4 w-[96%] left-1.5 md:left-20 md:w-[90%] max-w-[1600px] z-[1000] nav-backdrop rounded-2xl">
     <div class="px-6 py-4 md:px-8 md:py-4 flex justify-between items-center">
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="magnetic-wrap flex items-center gap-3" onmousemove={handleMagneticMove} onmouseleave={handleMagneticLeave}>
             <div class="w-2 h-2 rounded-full bg-accent animate-pulse" style="background-color: {accentColor}; transition: background-color 1s ease;"></div>
-            <a href="#" class="text-sm font-display font-bold tracking-tighter magnetic-item text-white hover-text-accent transition-colors">BHARGAV.DEV</a>
+            <a href="/" class="text-sm font-display font-bold tracking-tighter magnetic-item text-white hover-text-accent transition-colors">BHARGAV.DEV</a>
         </div>
         <div class="hidden md:flex items-center gap-8 lg:gap-12">
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
             <div class="flex gap-8 lg:gap-10 text-[11px] font-sys tracking-[0.15em] uppercase text-neutral-300">
-                <div class="magnetic-wrap" onmousemove={handleMagneticMove} onmouseleave={handleMagneticLeave}><a href="#about" class="magnetic-item nav-link">Intelligence</a></div>
+                <div class="magnetic-wrap" onmousemove={handleMagneticMove} onmouseleave={handleMagneticLeave}><a href="#about" class="magnetic-item nav-link">Stack</a></div>
                 <div class="magnetic-wrap" onmousemove={handleMagneticMove} onmouseleave={handleMagneticLeave}><a href="#work" class="magnetic-item nav-link">Operations</a></div>
-                <div class="magnetic-wrap" onmousemove={handleMagneticMove} onmouseleave={handleMagneticLeave}><a href="#contact" class="magnetic-item nav-link">Comms</a></div>
+                <div class="magnetic-wrap" onmousemove={handleMagneticMove} onmouseleave={handleMagneticLeave}><a href="#contact" class="magnetic-item nav-link">Contact</a></div>
             </div>
             <div class="flex gap-3 border-l border-white/10 pl-6 lg:pl-8">
-                <button class="theme-btn {activeTheme === 'toxic' ? 'active' : ''}" style="background-color: #00ff41;" onclick={() => setTheme('toxic')}></button>
-                <button class="theme-btn {activeTheme === 'cyber' ? 'active' : ''}" style="background-color: #00f0ff;" onclick={() => setTheme('cyber')}></button>
-                <button class="theme-btn {activeTheme === 'cosmic' ? 'active' : ''}" style="background-color: #d946ef;" onclick={() => setTheme('cosmic')}></button>
-                <button class="theme-btn {activeTheme === 'solar' ? 'active' : ''}" style="background-color: #fb923c;" onclick={() => setTheme('solar')}></button>
-                <button class="theme-btn {activeTheme === 'vapor' ? 'active' : ''}" style="background-color: #2dd4bf;" onclick={() => setTheme('vapor')}></button>
+                <button aria-label="toggle-gas-btn" class="theme-btn {activeTheme === 'toxic' ? 'active' : ''}" style="background-color: #00ff41;" onclick={() => setTheme('toxic')}></button>
+                <button aria-label="toggle-gas-btn" class="theme-btn {activeTheme === 'cyber' ? 'active' : ''}" style="background-color: #00f0ff;" onclick={() => setTheme('cyber')}></button>
+                <button aria-label="toggle-gas-btn" class="theme-btn {activeTheme === 'cosmic' ? 'active' : ''}" style="background-color: #d946ef;" onclick={() => setTheme('cosmic')}></button>
+                <button aria-label="toggle-gas-btn" class="theme-btn {activeTheme === 'solar' ? 'active' : ''}" style="background-color: #fb923c;" onclick={() => setTheme('solar')}></button>
+                <button aria-label="toggle-gas-btn" class="theme-btn {activeTheme === 'vapor' ? 'active' : ''}" style="background-color: #2dd4bf;" onclick={() => setTheme('vapor')}></button>
             </div>
             <div class="flow-container relative ml-4">
                 <button id="flow-knob" class="flow-knob" onclick={toggleFlowRate} title="Adjust Flow Rate" style="transform: rotate({currentRotation}deg);"></button>
@@ -438,20 +440,20 @@
 
 <!-- Mobile Menu -->
 <div id="mobile-menu" class="fixed inset-0 bg-black z-[999] flex flex-col justify-center items-center gap-8 md:hidden {isMobileMenuOpen ? 'open' : ''}">
-    <a href="#about" class="mobile-link font-display text-3xl text-white hover-text-accent transition-colors" onclick={closeMobileMenu}>STACK</a>
-    <a href="#work" class="mobile-link font-display text-3xl text-white hover-text-accent transition-colors" onclick={closeMobileMenu}>WORK</a>
-    <a href="#contact" class="mobile-link font-display text-3xl text-white hover-text-accent transition-colors" onclick={closeMobileMenu}>CONTACT</a>
+    <a href="#about" class="mobile-link font-display text-3xl text-white hover-text-accent transition-colors" onclick={closeMobileMenu}>Stack</a>
+    <a href="#work" class="mobile-link font-display text-3xl text-white hover-text-accent transition-colors" onclick={closeMobileMenu}>Operations</a>
+    <a href="#contact" class="mobile-link font-display text-3xl text-white hover-text-accent transition-colors" onclick={closeMobileMenu}>Contact</a>
     <div class="flex flex-col items-center gap-8 mt-8">
         <div class="flex items-center gap-4">
             <span class="font-sys text-xs text-neutral-500">FLOW RATE</span>
-            <button id="flow-knob-mobile" class="flow-knob" onclick={toggleFlowRate} style="transform: rotate({currentRotation}deg);"></button>
+            <button aria-label="toggle-flow-rate" id="flow-knob-mobile" class="flow-knob" onclick={toggleFlowRate} style="transform: rotate({currentRotation}deg);"></button>
         </div>
         <div class="flex gap-6">
-            <button class="theme-btn w-6 h-6 {activeTheme === 'toxic' ? 'active' : ''}" style="background-color: #00ff41;" onclick={() => setTheme('toxic')}></button>
-            <button class="theme-btn w-6 h-6 {activeTheme === 'cyber' ? 'active' : ''}" style="background-color: #00f0ff;" onclick={() => setTheme('cyber')}></button>
-            <button class="theme-btn w-6 h-6 {activeTheme === 'cosmic' ? 'active' : ''}" style="background-color: #d946ef;" onclick={() => setTheme('cosmic')}></button>
-            <button class="theme-btn w-6 h-6 {activeTheme === 'solar' ? 'active' : ''}" style="background-color: #fb923c;" onclick={() => setTheme('solar')}></button>
-            <button class="theme-btn w-6 h-6 {activeTheme === 'vapor' ? 'active' : ''}" style="background-color: #2dd4bf;" onclick={() => setTheme('vapor')}></button>
+            <button aria-label="toggle-gas" class="theme-btn w-6 h-6 {activeTheme === 'toxic' ? 'active' : ''}" style="background-color: #00ff41;" onclick={() => setTheme('toxic')}></button>
+            <button aria-label="toggle-gas" class="theme-btn w-6 h-6 {activeTheme === 'cyber' ? 'active' : ''}" style="background-color: #00f0ff;" onclick={() => setTheme('cyber')}></button>
+            <button aria-label="toggle-gas" class="theme-btn w-6 h-6 {activeTheme === 'cosmic' ? 'active' : ''}" style="background-color: #d946ef;" onclick={() => setTheme('cosmic')}></button>
+            <button aria-label="toggle-gas" class="theme-btn w-6 h-6 {activeTheme === 'solar' ? 'active' : ''}" style="background-color: #fb923c;" onclick={() => setTheme('solar')}></button>
+            <button aria-label="toggle-gas" class="theme-btn w-6 h-6 {activeTheme === 'vapor' ? 'active' : ''}" style="background-color: #2dd4bf;" onclick={() => setTheme('vapor')}></button>
         </div>
     </div>
 </div>
@@ -562,16 +564,17 @@
                 <span class="font-sys text-[10px] md:text-xs tracking-widest mt-2 md:mt-0 text-accent" style="color: {accentColor}; transition: color 1s ease;">/// SELECTED WORKS</span>
             </div>
             
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
             <div class="flex flex-col">
                 <!-- Project Row 1 -->
                 <div 
                     class="project-row py-10 md:py-12 border-b border-white/5 group relative" 
-                    onmouseenter={(e) => handleProjectRowEnter(e, 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=800&auto=format&fit=crop')}
+                    onmouseenter={(e) => handleProjectRowEnter(e, 'https://placehold.co/400')}
                     onmouseleave={handleProjectRowLeave}
                     onmousemove={handleProjectRowMove}
                 >
                     <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
-                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">NEURAL DASH</h3>
+                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">TO ADD (1)</h3>
                         <span 
                             class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
                             style="color: {accentColor}; transition: color 0.3s ease;"
@@ -584,12 +587,12 @@
                 <!-- Project Row 2 -->
                 <div 
                     class="project-row py-10 md:py-12 border-b border-white/5 group relative" 
-                    onmouseenter={(e) => handleProjectRowEnter(e, 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800&auto=format&fit=crop')}
+                    onmouseenter={(e) => handleProjectRowEnter(e, 'https://placehold.co/400')}
                     onmouseleave={handleProjectRowLeave}
                     onmousemove={handleProjectRowMove}
                 >
                     <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
-                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">ORCHESTRATOR</h3>
+                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">TO ADD (2)</h3>
                         <span 
                             class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
                             style="color: {accentColor}; transition: color 0.3s ease;"
@@ -602,12 +605,12 @@
                 <!-- Project Row 3 -->
                 <div 
                     class="project-row py-10 md:py-12 border-b border-white/5 group relative" 
-                    onmouseenter={(e) => handleProjectRowEnter(e, 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop')}
+                    onmouseenter={(e) => handleProjectRowEnter(e, 'https://placehold.co/400')}
                     onmouseleave={handleProjectRowLeave}
                     onmousemove={handleProjectRowMove}
                 >
                     <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
-                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">E-COMM V2</h3>
+                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">TO ADD (3)</h3>
                         <span 
                             class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
                             style="color: {accentColor}; transition: color 0.3s ease;"
@@ -641,8 +644,8 @@
         <div class="absolute bottom-10 w-full px-6 md:px-8 flex justify-between items-end border-t border-white/10 pt-6">
             <span class="font-sys text-[10px] md:text-xs text-neutral-400">© 2025 SYSTEMS</span>
             <div class="flex gap-4 md:gap-6">
-                <a href="#" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Github</a>
-                <a href="#" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Twitter</a>
+                <a href="/" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Github</a>
+                <a href="/" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Twitter</a>
             </div>
         </div>
     </section>
@@ -745,7 +748,7 @@
 
     /* Navbar Styles - Floating Rounded */
     .nav-backdrop {
-        background: rgba(10, 15, 10, 0.8);
+        background: rgba(10, 15, 10, 0.7);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
         border: 1px solid rgba(255, 255, 255, 0.08);
