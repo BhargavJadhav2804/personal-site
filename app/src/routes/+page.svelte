@@ -483,7 +483,7 @@
     <section class="min-h-screen flex flex-col justify-center relative px-4 sm:px-6 md:px-20 pt-24 md:pt-20 overflow-hidden">
         <div class="w-full max-w-[1800px] mx-auto">
             <div class="relative z-10 w-full">
-                <span class="text-lg md:text-3xl tracking-widest block mb-4 text-accent" style="color: {accentColor}; transition: color 1s ease;">
+                <span class="text-lg font-sys md:text-3xl tracking-widest block mb-4 text-accent" style="color: {accentColor}; transition: color 1s ease;">
                     I build
                 </span>
                 <div class="mask-container">
@@ -518,13 +518,13 @@
                 </div>
             </div>
 
-            <div class="md:col-span-8 grid grid-cols-1 gap-px bg-white/10 border border-white/10">
+            <div class="md:col-span-8 grid grid-cols-1 gap-2 bg-white/10 border border-white/10">
                 <!-- Stack Item 1 -->
                 <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
                     <span class="card-bg-num">01</span>
                     <div class="card-content">
                         <div class="absolute top-4 right-4 font-sys text-xs text-neutral-400 group-hover:text-white transition-colors">SYS.01</div>
-                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">SVELTE</h3>
+                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">SVELTE / SVELTEKIT</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Reactive primitives. No VDOM overhead.</p>
                     </div>
