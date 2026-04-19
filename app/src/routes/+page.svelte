@@ -1,5 +1,31 @@
-<script>
+<script lang="ts">
     import { onMount } from 'svelte';
+    import * as THREE from 'three';
+    import gsap from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    import Lenis from 'lenis';
+
+    // Type definitions
+    type ThemeKey = 'cosmic' | 'toxic' | 'cyber' | 'solar' | 'vapor';
+    type ThemeColor = { x: number; y: number; z: number };
+    type Theme = {
+        color1: ThemeColor;
+        color2: ThemeColor;
+        color3: ThemeColor;
+        highlight: ThemeColor;
+        interaction: ThemeColor;
+        accent: string;
+    };
+    type ShaderUniforms = {
+        uTime: { value: number };
+        uResolution: { value: THREE.Vector2 };
+        uMouse: { value: THREE.Vector2 };
+        uColor1: { value: THREE.Vector3 };
+        uColor2: { value: THREE.Vector3 };
+        uColor3: { value: THREE.Vector3 };
+        uHighlight: { value: THREE.Vector3 };
+        uInteraction: { value: THREE.Vector3 };
+    };
 
     // State using Svelte 5 runes
     let mouseX = $state(0);
@@ -7,7 +33,7 @@
     let isMobileMenuOpen = $state(false);
     let currentSpeedIndex = $state(0);
     let currentSpeed = $state(1.0);
-    let hoveredRow = $state(null);
+    let hoveredRow: EventTarget | null = $state(null);
     let hoveringButton = $state(false);
     let isScrolling = $state(false);
     let showFlowFeedback = $state(false);
@@ -20,9 +46,9 @@
     let currentRotation = $derived(rotations[currentSpeedIndex]);
 
     // Theme state
-    let activeTheme = $state('toxic');
+    let activeTheme: ThemeKey = $state('toxic');
 
-    const themes = {
+    const themes: Record<ThemeKey, Theme> = {
         cosmic: { color1: { x: 0.1, y: 0.0, z: 0.2 }, color2: { x: 0.6, y: 0.0, z: 0.8 }, color3: { x: 0.0, y: 0.0, z: 0.05 }, highlight: { x: 0.0, y: 1.0, z: 1.0 }, interaction: { x: 1.0, y: 0.8, z: 0.5 }, accent: "#d946ef" },
         toxic: { color1: { x: 0.1, y: 0.4, z: 0.2 }, color2: { x: 0.2, y: 1.1, z: 0.4 }, color3: { x: 0.0, y: 0.0, z: 0.0 }, highlight: { x: 0.8, y: 1.0, z: 0.8 }, interaction: { x: 0.2, y: 0.5, z: 0.2 }, accent: "#00ff41" },
         cyber: { color1: { x: 0.05, y: 0.1, z: 0.3 }, color2: { x: 0.0, y: 0.8, z: 1.0 }, color3: { x: 0.0, y: 0.0, z: 0.02 }, highlight: { x: 1.0, y: 1.0, z: 1.0 }, interaction: { x: 0.8, y: 0.9, z: 1.0 }, accent: "#00f0ff" },
@@ -33,11 +59,11 @@
     let accentColor = $derived(themes[activeTheme].accent);
 
     // DOM References
-    let canvasContainer = $state(null);
-    let previewWrapper = $state(null);
-    let previewImg = $state(null);
-    let flashOverlay = $state(null);
-    let contactDialog = $state(null);
+    let canvasContainer: HTMLDivElement | null = $state(null);
+    let previewWrapper: HTMLDivElement | null = $state(null);
+    let previewImg: HTMLImageElement | null = $state(null);
+    let flashOverlay: HTMLDivElement | null = $state(null);
+    let contactDialog: HTMLDialogElement | null = $state(null);
 
     // Preview animation state
     let currentX = 0;
@@ -46,14 +72,18 @@
     let targetY = 0;
 
     // Three.js variables
-    let scene, camera, renderer, uniforms, clock;
+    let scene: THREE.Scene | null = null;
+    let camera: THREE.PerspectiveCamera | null = null;
+    let renderer: THREE.WebGLRenderer | null = null;
+    let uniforms: ShaderUniforms | null = null;
+    let clock: THREE.Clock | null = null;
     let timeAccumulator = 0;
 
     // Scroll timeout
-    let scrollTimeout;
-    let flowFeedbackTimeout;
+    let scrollTimeout: ReturnType<typeof setTimeout> | undefined;
+    let flowFeedbackTimeout: ReturnType<typeof setTimeout> | undefined;
 
-    function handleMouseMove(e) {
+    function handleMouseMove(e: MouseEvent) {
         mouseX = e.clientX;
         mouseY = e.clientY;
     }
@@ -76,12 +106,12 @@
         }, 2000);
     }
 
-    function setTheme(themeKey) {
+    function setTheme(themeKey: ThemeKey) {
         activeTheme = themeKey;
         const t = themes[themeKey];
         document.documentElement.style.setProperty('--accent-main', t.accent);
         
-        if (typeof gsap !== 'undefined' && uniforms) {
+        if (uniforms) {
             gsap.to(uniforms.uColor1.value, { x: t.color1.x, y: t.color1.y, z: t.color1.z, duration: 1.5 });
             gsap.to(uniforms.uColor2.value, { x: t.color2.x, y: t.color2.y, z: t.color2.z, duration: 1.5 });
             gsap.to(uniforms.uColor3.value, { x: t.color3.x, y: t.color3.y, z: t.color3.z, duration: 1.5 });
@@ -100,10 +130,10 @@
         contactDialog?.close();
     }
 
-    function copyEmail(e) {
+    function copyEmail(e: MouseEvent) {
         e.stopPropagation();
         navigator.clipboard.writeText('hello@bhargav.dev').then(() => {
-            const target = e.currentTarget;
+            const target = e.currentTarget as HTMLElement;
             const originalText = target.innerText;
             target.innerText = 'COPIED!';
             setTimeout(() => {
@@ -113,7 +143,7 @@
         });
     }
 
-    function handleProjectRowEnter(e, imgUrl) {
+    function handleProjectRowEnter(e: MouseEvent, imgUrl: string) {
         const row = e.currentTarget;
         if (previewImg && previewImg.src !== imgUrl) {
             previewImg.src = imgUrl;
@@ -123,7 +153,7 @@
         currentX = targetX;
         currentY = targetY;
         
-        if (typeof gsap !== 'undefined' && previewWrapper) {
+        if (previewWrapper) {
             gsap.set(previewWrapper, { x: currentX, y: currentY, xPercent: -50, yPercent: -50 });
         }
         hoveredRow = row;
@@ -135,7 +165,7 @@
         updatePreviewState();
     }
 
-    function handleProjectRowMove(e) {
+    function handleProjectRowMove(e: MouseEvent) {
         targetX = e.clientX;
         targetY = e.clientY;
     }
@@ -151,7 +181,7 @@
     }
 
     function updatePreviewState() {
-        if (typeof gsap === 'undefined' || !previewWrapper) return;
+        if (!previewWrapper) return;
         
         const shouldShow = hoveredRow && !hoveringButton && !isScrolling;
         if (shouldShow) {
@@ -163,7 +193,7 @@
                 overwrite: true 
             });
             
-            if (gsap.getProperty(previewWrapper, "opacity") < 0.5 && flashOverlay) {
+            if (Number(gsap.getProperty(previewWrapper, "opacity")) < 0.5 && flashOverlay) {
                 gsap.fromTo(flashOverlay, { opacity: 0.3 }, { opacity: 0, duration: 0.3, overwrite: true });
             }
         } else {
@@ -189,22 +219,22 @@
         }, 150);
     }
 
-    function handleMagneticMove(e) {
-        if (typeof gsap === 'undefined') return;
-        const item = e.currentTarget.querySelector('.magnetic-item');
-        const rect = e.currentTarget.getBoundingClientRect();
+    function handleMagneticMove(e: MouseEvent) {
+        const target = e.currentTarget as HTMLElement;
+        const item = target.querySelector('.magnetic-item');
+        const rect = target.getBoundingClientRect();
         const x = e.clientX - rect.left - rect.width / 2;
         const y = e.clientY - rect.top - rect.height / 2;
         gsap.to(item, { x: x * 0.3, y: y * 0.3, duration: 0.3, ease: "power2.out" });
     }
 
-    function handleMagneticLeave(e) {
-        if (typeof gsap === 'undefined') return;
-        const item = e.currentTarget.querySelector('.magnetic-item');
+    function handleMagneticLeave(e: MouseEvent) {
+        const target = e.currentTarget as HTMLElement;
+        const item = target.querySelector('.magnetic-item');
         gsap.to(item, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" });
     }
 
-    const lerp = (s, e, f) => s + (e - s) * f;
+    const lerp = (s: number, e: number, f: number): number => s + (e - s) * f;
 
     function animatePreview() {
         if (!previewWrapper) {
@@ -222,7 +252,7 @@
         const speed = Math.sqrt(vx*vx + vy*vy);
         const scaleStr = Math.min(speed * 0.005, 0.15); 
         
-        if (previewWrapper.style.opacity == 0) {
+        if (previewWrapper.style.opacity === '' || previewWrapper.style.opacity === '0') {
             previewWrapper.style.transform = `translate(${targetX}px, ${targetY}px) translate(-50%, -50%)`;
         } else {
             previewWrapper.style.transform = `translate(${currentX}px, ${currentY}px) translate(-50%, -50%) skew(${skewX}deg, ${skewY}deg) scale(${1 + scaleStr})`;
@@ -235,7 +265,7 @@
     }
 
     function initThreeJS() {
-        if (typeof THREE === 'undefined' || !canvasContainer) return;
+        if (!canvasContainer) return;
 
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -309,7 +339,7 @@
     }
 
     function animateThree() {
-        if (!clock || !uniforms || !renderer) return;
+        if (!clock || !uniforms || !renderer || !scene || !camera) return;
         
         const delta = clock.getDelta();
         timeAccumulator += delta * currentSpeed;
@@ -333,8 +363,6 @@
     let animationComplete = $state(false);
 
     function initAnimations() {
-        if (typeof gsap === 'undefined') return;
-        
         gsap.registerPlugin(ScrollTrigger);
 
         // Entrance animations
@@ -353,11 +381,9 @@
     }
 
     function initLenis() {
-        if (typeof Lenis !== 'undefined') {
-            const lenis = new Lenis({ duration: 1.2, mouseMultiplier: 1 });
-            function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
-            requestAnimationFrame(raf);
-        }
+        const lenis = new Lenis({ duration: 1.2, wheelMultiplier: 1 });
+        function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
     }
 
     onMount(() => {
@@ -381,17 +407,10 @@
 
 <svelte:head>
     <title>Bhargav Jadhav | Fullstack Systems</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
     <!-- Fonts: Unbounded (Variable Weight), Share Tech Mono, Space Grotesk -->
     <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
-    
-    <!-- Libraries -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://unpkg.com/lenis@1.0.45/dist/lenis.min.js"></script>
 </svelte:head>
 
 <svelte:window onmousemove={handleMouseMove} />
@@ -464,6 +483,9 @@
     <section class="min-h-screen flex flex-col justify-center relative px-4 sm:px-6 md:px-20 pt-24 md:pt-20 overflow-hidden">
         <div class="w-full max-w-[1800px] mx-auto">
             <div class="relative z-10 w-full">
+                <span class="text-lg font-sys md:text-3xl tracking-widest block mb-4 text-accent" style="color: {accentColor}; transition: color 1s ease;">
+                    I build
+                </span>
                 <div class="mask-container">
                     <h1 class="mask-child font-display font-extrabold text-[12vw] sm:text-[11vw] md:text-[9.5vw] leading-[0.9] text-white tracking-tighter var-font-anim w-full whitespace-nowrap" style={animationComplete ? 'transform: translateY(0%)' : ''}>FULLSTACK</h1>
                 </div>
@@ -474,7 +496,7 @@
             <div class="mt-12 md:mt-20 w-full max-w-xl md:ml-[15vw] relative">
                 <div class="mask-container">
                     <div class="mask-child flex flex-col border-l pl-6" style="border-color: {accentColor}; transition: border-color 1s ease; {animationComplete ? 'transform: translateY(0%)' : ''}">
-                        <p class="font-mono text-sm md:text-lg text-neutral-200 leading-relaxed">Architecting autonomous agents and resilient digital ecosystems. Bridging the gap between silicon logic and human intent.</p>
+                        <p class="font-sys text-sm md:text-lg text-neutral-200 leading-relaxed">Architecting autonomous agents and resilient digital ecosystems. Bridging the gap between silicon logic and human intent.</p>
                         <div class="font-sys text-[10px] md:text-xs mt-6 tracking-[0.2em] uppercase" style="color: {accentColor}; transition: color 1s ease;">// React • Svelte • Node • AI</div>
                     </div>
                 </div>
@@ -490,21 +512,21 @@
                 <div class="sticky top-32">
                     <span class="font-sys text-[10px] md:text-xs tracking-widest block mb-4 text-accent" style="color: {accentColor}; transition: color 1s ease;">/// CORE ARCHITECTURE</span>
                     <h2 class="font-display text-3xl md:text-5xl mb-6 md:mb-8 font-bold text-white">THE<br>STACK</h2>
-                    <p class="font-mono text-sm text-neutral-300 leading-relaxed max-w-xs">
+                    <p class="font-sys text-sm text-neutral-300 leading-relaxed max-w-xs">
                         Precision tooling for high-performance environments. I prefer clarity over complexity.
                     </p>
                 </div>
             </div>
 
-            <div class="md:col-span-8 grid grid-cols-1 gap-px bg-white/10 border border-white/10">
+            <div class="md:col-span-8 grid grid-cols-1 gap-2 bg-white/10 border border-white/10">
                 <!-- Stack Item 1 -->
                 <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
                     <span class="card-bg-num">01</span>
                     <div class="card-content">
                         <div class="absolute top-4 right-4 font-sys text-xs text-neutral-400 group-hover:text-white transition-colors">SYS.01</div>
-                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">SVELTE</h3>
+                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">SVELTE / SVELTEKIT</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
-                        <p class="font-mono text-xs text-neutral-300">Reactive primitives. No VDOM overhead.</p>
+                        <p class="font-sys text-xs text-neutral-300">Reactive primitives. No VDOM overhead.</p>
                     </div>
                 </div>
 
@@ -515,7 +537,7 @@
                         <div class="absolute top-4 right-4 font-sys text-xs text-neutral-400 group-hover:text-white transition-colors">SYS.02</div>
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">REACT</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
-                        <p class="font-mono text-xs text-neutral-300">Enterprise-grade component ecosystems.</p>
+                        <p class="font-sys text-xs text-neutral-300">Enterprise-grade component ecosystems.</p>
                     </div>
                 </div>
 
@@ -526,7 +548,7 @@
                         <div class="absolute top-4 right-4 font-sys text-xs text-neutral-400 group-hover:text-white transition-colors">SYS.03</div>
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">DENO</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
-                        <p class="font-mono text-xs text-neutral-300">Secure runtime. Edge-native deployments.</p>
+                        <p class="font-sys text-xs text-neutral-300">Secure runtime. Edge-native deployments.</p>
                     </div>
                 </div>
 
@@ -537,7 +559,7 @@
                         <div class="absolute top-4 right-4 font-sys text-xs text-neutral-400 group-hover:text-white transition-colors">SYS.04</div>
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">AI AGENTS</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
-                        <p class="font-mono text-xs text-neutral-300">LLM Integration, LangChain orchestration.</p>
+                        <p class="font-sys text-xs text-neutral-300">LLM Integration, LangChain orchestration.</p>
                     </div>
                 </div>
 
@@ -548,7 +570,7 @@
                         <div class="absolute top-4 right-4 font-sys text-xs text-neutral-400 group-hover:text-white transition-colors">SYS.05</div>
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">GSAP</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
-                        <p class="font-mono text-xs text-neutral-300">Scroll-driven timelines & cinematic motion.</p>
+                        <p class="font-sys text-xs text-neutral-300">Scroll-driven timelines & cinematic motion.</p>
                     </div>
                 </div>
             </div>
@@ -582,7 +604,7 @@
                             onmouseleave={handleButtonLeave}
                         >VIEW CASE STUDY</span>
                     </div>
-                    <div class="font-mono text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">SvelteKit / D3.js / Postgres</div>
+                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">SvelteKit / D3.js / Postgres</div>
                 </div>
                 <!-- Project Row 2 -->
                 <div 
@@ -600,7 +622,7 @@
                             onmouseleave={handleButtonLeave}
                         >VIEW CASE STUDY</span>
                     </div>
-                    <div class="font-mono text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Node / LangChain / OpenAI</div>
+                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Node / LangChain / OpenAI</div>
                 </div>
                 <!-- Project Row 3 -->
                 <div 
@@ -618,7 +640,7 @@
                             onmouseleave={handleButtonLeave}
                         >VIEW CASE STUDY</span>
                     </div>
-                    <div class="font-mono text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">React / Three.js / Stripe</div>
+                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">React / Three.js / Stripe</div>
                 </div>
             </div>
         </div>
