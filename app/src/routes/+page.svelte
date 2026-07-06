@@ -20,6 +20,7 @@
         uTime: { value: number };
         uResolution: { value: THREE.Vector2 };
         uMouse: { value: THREE.Vector2 };
+        uVelocity: { value: THREE.Vector2 };
         uColor1: { value: THREE.Vector3 };
         uColor2: { value: THREE.Vector3 };
         uColor3: { value: THREE.Vector3 };
@@ -79,6 +80,12 @@
     let clock: THREE.Clock | null = null;
     let timeAccumulator = 0;
 
+    // Damped mouse position & velocity tracking
+    const lerpedMouse = new THREE.Vector2(0, 0);
+    const mouseVelocity = new THREE.Vector2(0, 0);
+    let prevMouseX = 0;
+    let prevMouseY = 0;
+
     // Scroll timeout
     let scrollTimeout: ReturnType<typeof setTimeout> | undefined;
     let flowFeedbackTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -86,6 +93,8 @@
     function handleMouseMove(e: MouseEvent) {
         mouseX = e.clientX;
         mouseY = e.clientY;
+        targetX = e.clientX;
+        targetY = e.clientY;
     }
 
     function toggleMobileMenu() {
@@ -145,8 +154,44 @@
 
     function handleProjectRowEnter(e: MouseEvent, imgUrl: string) {
         const row = e.currentTarget;
-        if (previewImg && previewImg.src !== imgUrl) {
-            previewImg.src = imgUrl;
+        if (previewImg) {
+            const absoluteUrl = new URL(imgUrl, window.location.origin).href;
+            if (previewImg.src !== absoluteUrl) {
+                gsap.to(previewImg, {
+                    opacity: 0,
+                    duration: 0.15,
+                    overwrite: true,
+                    onComplete: () => {
+                        if (previewImg) {
+                            previewImg.onload = () => {
+                                gsap.to(previewImg, {
+                                    opacity: 1,
+                                    duration: 0.25,
+                                    overwrite: true
+                                });
+                                if (previewImg) {
+                                    previewImg.onload = null;
+                                    previewImg.onerror = null;
+                                }
+                            };
+                            previewImg.onerror = () => {
+                                gsap.to(previewImg, {
+                                    opacity: 1,
+                                    duration: 0.25,
+                                    overwrite: true
+                                });
+                                if (previewImg) {
+                                    previewImg.onload = null;
+                                    previewImg.onerror = null;
+                                }
+                            };
+                            previewImg.src = imgUrl;
+                        }
+                    }
+                });
+            } else {
+                gsap.set(previewImg, { opacity: 1 });
+            }
         }
         targetX = e.clientX;
         targetY = e.clientY;
@@ -184,14 +229,23 @@
         if (!previewWrapper) return;
         
         const shouldShow = hoveredRow && !hoveringButton && !isScrolling;
+        const inner = previewWrapper.querySelector('.project-preview-inner');
+        
         if (shouldShow) {
             gsap.to(previewWrapper, { 
                 autoAlpha: 1, 
-                scale: 1, 
                 duration: 0.4, 
                 ease: "power3.out", 
                 overwrite: true 
             });
+            if (inner) {
+                gsap.to(inner, {
+                    scale: 1,
+                    duration: 0.4,
+                    ease: "power3.out",
+                    overwrite: true
+                });
+            }
             
             if (Number(gsap.getProperty(previewWrapper, "opacity")) < 0.5 && flashOverlay) {
                 gsap.fromTo(flashOverlay, { opacity: 0.3 }, { opacity: 0, duration: 0.3, overwrite: true });
@@ -199,11 +253,18 @@
         } else {
             gsap.to(previewWrapper, { 
                 autoAlpha: 0, 
-                scale: 0.5, 
                 duration: 0.3, 
                 ease: "power3.in", 
                 overwrite: true 
             });
+            if (inner) {
+                gsap.to(inner, {
+                    scale: 0.5,
+                    duration: 0.3,
+                    ease: "power3.in",
+                    overwrite: true
+                });
+            }
         }
     }
 
@@ -259,7 +320,7 @@
 
         const vertexShader = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
         const fragmentShader = `
-            uniform float uTime; uniform vec2 uResolution; uniform vec2 uMouse;
+            uniform float uTime; uniform vec2 uResolution; uniform vec2 uMouse; uniform vec2 uVelocity;
             uniform vec3 uColor1; uniform vec3 uColor2; uniform vec3 uColor3; uniform vec3 uHighlight; uniform vec3 uInteraction;
             varying vec2 vUv;
             float random (in vec2 _st) { return fract(sin(dot(_st.xy, vec2(12.9898,78.233)))* 43758.5453123); }
@@ -267,7 +328,8 @@
                 vec2 i = floor(_st); vec2 f = fract(_st);
                 float a = random(i); float b = random(i + vec2(1.0, 0.0));
                 float c = random(i + vec2(0.0, 1.0)); float d = random(i + vec2(1.0, 1.0));
-                vec2 u = f * f * (3.0 - 2.0 * f);
+                // Quintic S-Curve for C2 continuous noise interpolation
+                vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
                 return mix(a, b, u.x) + (c - a)* u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
             }
             #define NUM_OCTAVES 5
@@ -282,10 +344,25 @@
             void main() {
                 vec2 st = gl_FragCoord.xy/uResolution.xy; st.x *= uResolution.x/uResolution.y;
                 vec2 mouse = uMouse.xy / uResolution.xy; mouse.x *= uResolution.x/uResolution.y;
-                float dist = distance(st, mouse);
-                float mForce = smoothstep(0.2, 0.0, dist); 
+                
                 vec2 dir = st - mouse;
-                vec2 interaction = dir * mForce * 0.05;
+                float dist = length(dir);
+                
+                // Fluid/gas interaction calculation
+                float mForce = smoothstep(0.28, 0.0, dist); 
+                
+                // Swirl based on mouse speed
+                float speed = length(uVelocity);
+                vec2 swirl = vec2(-dir.y, dir.x) * speed * mForce * 0.45;
+                
+                // Directional drag
+                vec2 drag = uVelocity * mForce * 0.35;
+                
+                // Tiny static push
+                vec2 staticPush = dir * mForce * 0.01;
+                
+                vec2 interaction = swirl + drag + staticPush;
+                
                 vec2 q = vec2(0.);
                 q.x = fbm( st + 0.14 * uTime + interaction);
                 q.y = fbm( st + vec2(1.0) + interaction);
@@ -296,7 +373,10 @@
                 vec3 color = mix(uColor1, uColor2, clamp((f*f)*4.0, 0.0, 1.0));
                 color = mix(color, uColor3, clamp(length(q), 0.0, 1.0));
                 color = mix(color, uHighlight, clamp(length(r.x), 0.0, 1.0)*0.1); 
-                color += uInteraction * mForce * 0.05;
+                
+                // Reactive brightness highlight based on movement speed
+                color += uInteraction * mForce * (0.05 + speed * 0.4);
+                
                 gl_FragColor = vec4((f*f*f + 0.8*f*f + 0.7*f) * color * 1.4, 1.0);
             }
         `;
@@ -306,6 +386,7 @@
             uTime: { value: 0.0 },
             uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
             uMouse: { value: new THREE.Vector2(0.0, 0.0) },
+            uVelocity: { value: new THREE.Vector2(0.0, 0.0) },
             uColor1: { value: new THREE.Vector3(t.color1.x, t.color1.y, t.color1.z) },
             uColor2: { value: new THREE.Vector3(t.color2.x, t.color2.y, t.color2.z) },
             uColor3: { value: new THREE.Vector3(t.color3.x, t.color3.y, t.color3.z) },
@@ -328,7 +409,34 @@
         const delta = clock.getDelta();
         timeAccumulator += delta * currentSpeed;
         uniforms.uTime.value = timeAccumulator;
-        uniforms.uMouse.value.set(mouseX, window.innerHeight - mouseY);
+
+        // Dynamic mouse smoothing
+        const targetX = mouseX;
+        const targetY = window.innerHeight - mouseY;
+        
+        if (lerpedMouse.x === 0 && lerpedMouse.y === 0) {
+            lerpedMouse.set(targetX, targetY);
+            prevMouseX = targetX;
+            prevMouseY = targetY;
+        } else {
+            lerpedMouse.x += (targetX - lerpedMouse.x) * 0.08;
+            lerpedMouse.y += (targetY - lerpedMouse.y) * 0.08;
+        }
+
+        // Resolution-independent velocity calculation
+        const h = window.innerHeight || 1;
+        const vx = (targetX - prevMouseX) / h;
+        const vy = (targetY - prevMouseY) / h;
+
+        mouseVelocity.x += (vx - mouseVelocity.x) * 0.1;
+        mouseVelocity.y += (vy - mouseVelocity.y) * 0.1;
+
+        prevMouseX = targetX;
+        prevMouseY = targetY;
+
+        uniforms.uMouse.value.copy(lerpedMouse);
+        uniforms.uVelocity.value.copy(mouseVelocity);
+
         renderer.render(scene, camera);
         requestAnimationFrame(animateThree);
     }
@@ -424,11 +532,11 @@
                 <a href="#contact" class="nav-link">Contact</a>
             </div>
             <div class="flex gap-3 border-l border-white/10 pl-6 lg:pl-8">
-                <button aria-label="toggle-gas-btn" class="theme-btn {activeTheme === 'toxic' ? 'active' : ''}" style="background-color: #00ff41;" onclick={() => setTheme('toxic')}></button>
-                <button aria-label="toggle-gas-btn" class="theme-btn {activeTheme === 'cyber' ? 'active' : ''}" style="background-color: #00f0ff;" onclick={() => setTheme('cyber')}></button>
-                <button aria-label="toggle-gas-btn" class="theme-btn {activeTheme === 'cosmic' ? 'active' : ''}" style="background-color: #d946ef;" onclick={() => setTheme('cosmic')}></button>
-                <button aria-label="toggle-gas-btn" class="theme-btn {activeTheme === 'solar' ? 'active' : ''}" style="background-color: #fb923c;" onclick={() => setTheme('solar')}></button>
-                <button aria-label="toggle-gas-btn" class="theme-btn {activeTheme === 'vapor' ? 'active' : ''}" style="background-color: #2dd4bf;" onclick={() => setTheme('vapor')}></button>
+                <button aria-label="toggle-gas-btn" data-tooltip="toxic" class="theme-btn {activeTheme === 'toxic' ? 'active' : ''}" style="background-color: #00ff41;" onclick={() => setTheme('toxic')}></button>
+                <button aria-label="toggle-gas-btn" data-tooltip="cyber" class="theme-btn {activeTheme === 'cyber' ? 'active' : ''}" style="background-color: #00f0ff;" onclick={() => setTheme('cyber')}></button>
+                <button aria-label="toggle-gas-btn" data-tooltip="cosmic" class="theme-btn {activeTheme === 'cosmic' ? 'active' : ''}" style="background-color: #d946ef;" onclick={() => setTheme('cosmic')}></button>
+                <button aria-label="toggle-gas-btn" data-tooltip="solar" class="theme-btn {activeTheme === 'solar' ? 'active' : ''}" style="background-color: #fb923c;" onclick={() => setTheme('solar')}></button>
+                <button aria-label="toggle-gas-btn" data-tooltip="vapor" class="theme-btn {activeTheme === 'vapor' ? 'active' : ''}" style="background-color: #2dd4bf;" onclick={() => setTheme('vapor')}></button>
             </div>
             <div class="flow-container relative ml-4">
                 <button id="flow-knob" class="flow-knob" onclick={toggleFlowRate} title="Adjust Flow Rate" style="transform: rotate({currentRotation}deg);"></button>
@@ -478,7 +586,7 @@
             <div class="mt-12 md:mt-20 w-full max-w-xl md:ml-[15vw] relative">
                 <div class="mask-container">
                     <div class="mask-child flex flex-col border-l pl-6" style="border-color: {accentColor}; transition: border-color 1s ease; {animationComplete ? 'transform: translateY(0%)' : ''}">
-                        <p class="font-sys text-sm md:text-lg text-neutral-200 leading-relaxed">Architecting autonomous agents and resilient digital ecosystems. Bridging the gap between silicon logic and human intent.</p>
+                        <p class="font-sys text-sm md:text-xl text-neutral-200 leading-relaxed">Building high-performance web systems, edge-native applications, and fluid interfaces. Specialized in Svelte, Cloudflare Workers, and robust AI integrations.</p>
                         <div class="font-sys text-[10px] md:text-xs mt-6 tracking-[0.2em] uppercase" style="color: {accentColor}; transition: color 1s ease;">// React • Svelte • Node • AI</div>
                     </div>
                 </div>
@@ -494,7 +602,7 @@
                 <div class="sticky top-32">
                     <h2 class="font-display text-3xl md:text-5xl mb-6 md:mb-8 font-bold text-white">THE<br>STACK</h2>
                     <p class="font-sys text-sm text-neutral-300 leading-relaxed max-w-xs">
-                        Precision tooling for high-performance environments. I prefer clarity over complexity.
+                        Precision tooling for high-performance environments. I prefer clarity over complexity. Some of my preferred tech/tools.
                     </p>
                 </div>
             </div>
@@ -521,7 +629,7 @@
                 <!-- Stack Item 3 -->
                 <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
                     <div class="card-content">
-                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">DENO</h3>
+                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">DENO / Node.js</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Secure runtime. Edge-native deployments.</p>
                     </div>
@@ -717,13 +825,11 @@
         z-index: 100;
         pointer-events: none;
         opacity: 0;
-        transform: translate(-1000px, -1000px) scale(0.5);
+        transform: translate(-1000px, -1000px);
         overflow: hidden;
         border-radius: 4px; 
         box-shadow: 0 20px 50px rgba(0,0,0,0.5);
         will-change: transform;
-        border: 1px solid var(--accent-main);
-        transition: border-color 1s ease;
     }
     
     .project-preview-inner {
@@ -731,6 +837,8 @@
         position: relative;
         overflow: hidden;
         background: transparent;
+        transform: scale(0.5);
+        will-change: transform;
     }
 
     .project-preview-inner img {
@@ -814,6 +922,39 @@
         border-color: white;
     }
     .theme-btn:hover { transform: scale(1.2); }
+
+    /* Theme Toggle Tooltip */
+    .theme-btn::before {
+        content: attr(data-tooltip);
+        position: absolute;
+        top: 180%;
+        left: 50%;
+        transform: translateX(-50%) translateY(-5px);
+        background: rgba(0, 0, 0, 0.95);
+        color: white;
+        border: 1px solid var(--accent-main);
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 9px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.2s ease, border-color 1s ease;
+        z-index: 1000;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+    .theme-btn:hover::before {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+    @media (max-width: 767px) {
+        .theme-btn::before {
+            display: none !important;
+        }
+    }
     
     /* Flow Control */
     .flow-knob {
