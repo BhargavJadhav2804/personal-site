@@ -132,7 +132,7 @@
 
     function copyEmail(e: MouseEvent) {
         e.stopPropagation();
-        navigator.clipboard.writeText('hello@bhargav.dev').then(() => {
+        navigator.clipboard.writeText('bhargavj2804@gmail.com').then(() => {
             const target = e.currentTarget as HTMLElement;
             const originalText = target.innerText;
             target.innerText = 'COPIED!';
@@ -218,22 +218,6 @@
             updatePreviewState();
         }, 150);
     }
-
-    function handleMagneticMove(e: MouseEvent) {
-        const target = e.currentTarget as HTMLElement;
-        const item = target.querySelector('.magnetic-item');
-        const rect = target.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        gsap.to(item, { x: x * 0.3, y: y * 0.3, duration: 0.3, ease: "power2.out" });
-    }
-
-    function handleMagneticLeave(e: MouseEvent) {
-        const target = e.currentTarget as HTMLElement;
-        const item = target.querySelector('.magnetic-item');
-        gsap.to(item, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" });
-    }
-
     const lerp = (s: number, e: number, f: number): number => s + (e - s) * f;
 
     function animatePreview() {
@@ -259,7 +243,7 @@
         }
         
         if (previewImg) {
-            previewImg.style.transform = `translate(${-vx * 2}px, ${-vy * 2}px) scale(1.1)`;
+            previewImg.style.transform = `translate(${-vx * 2}px, ${-vy * 2}px) scale(1)`;
         }
         requestAnimationFrame(animatePreview);
     }
@@ -429,17 +413,15 @@
 <!-- Navbar -->
 <nav class="fixed top-4 w-[96%] left-1.5 md:left-20 md:w-[90%] max-w-[1600px] z-[1000] nav-backdrop rounded-2xl">
     <div class="px-6 py-4 md:px-8 md:py-4 flex justify-between items-center">
-        <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div class="magnetic-wrap flex items-center gap-3" onmousemove={handleMagneticMove} onmouseleave={handleMagneticLeave}>
+        <div class="flex items-center gap-3">
             <div class="w-2 h-2 rounded-full bg-accent animate-pulse" style="background-color: {accentColor}; transition: background-color 1s ease;"></div>
-            <a href="/" class="text-sm font-display font-bold tracking-tighter magnetic-item text-white hover-text-accent transition-colors">BHARGAV.DEV</a>
+            <a href="/" class="text-sm font-display font-bold tracking-tighter text-white hover-text-accent transition-colors">BHARGAV</a>
         </div>
         <div class="hidden md:flex items-center gap-8 lg:gap-12">
-            <!-- svelte-ignore a11y_no_static_element_interactions -->
             <div class="flex gap-8 lg:gap-10 text-[11px] font-sys tracking-[0.15em] uppercase text-neutral-300">
-                <div class="magnetic-wrap" onmousemove={handleMagneticMove} onmouseleave={handleMagneticLeave}><a href="#about" class="magnetic-item nav-link">Stack</a></div>
-                <div class="magnetic-wrap" onmousemove={handleMagneticMove} onmouseleave={handleMagneticLeave}><a href="#work" class="magnetic-item nav-link">Operations</a></div>
-                <div class="magnetic-wrap" onmousemove={handleMagneticMove} onmouseleave={handleMagneticLeave}><a href="#contact" class="magnetic-item nav-link">Contact</a></div>
+                <a href="#about" class="nav-link">Stack</a>
+                <a href="#projects" class="nav-link">Projects</a>
+                <a href="#contact" class="nav-link">Contact</a>
             </div>
             <div class="flex gap-3 border-l border-white/10 pl-6 lg:pl-8">
                 <button aria-label="toggle-gas-btn" class="theme-btn {activeTheme === 'toxic' ? 'active' : ''}" style="background-color: #00ff41;" onclick={() => setTheme('toxic')}></button>
@@ -460,7 +442,7 @@
 <!-- Mobile Menu -->
 <div id="mobile-menu" class="fixed inset-0 bg-black z-[999] flex flex-col justify-center items-center gap-8 md:hidden {isMobileMenuOpen ? 'open' : ''}">
     <a href="#about" class="mobile-link font-display text-3xl text-white hover-text-accent transition-colors" onclick={closeMobileMenu}>Stack</a>
-    <a href="#work" class="mobile-link font-display text-3xl text-white hover-text-accent transition-colors" onclick={closeMobileMenu}>Operations</a>
+    <a href="#projects" class="mobile-link font-display text-3xl text-white hover-text-accent transition-colors" onclick={closeMobileMenu}>Projects</a>
     <a href="#contact" class="mobile-link font-display text-3xl text-white hover-text-accent transition-colors" onclick={closeMobileMenu}>Contact</a>
     <div class="flex flex-col items-center gap-8 mt-8">
         <div class="flex items-center gap-4">
@@ -510,7 +492,6 @@
         <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-12">
             <div class="md:col-span-4">
                 <div class="sticky top-32">
-                    <span class="font-sys text-[10px] md:text-xs tracking-widest block mb-4 text-accent" style="color: {accentColor}; transition: color 1s ease;">/// CORE ARCHITECTURE</span>
                     <h2 class="font-display text-3xl md:text-5xl mb-6 md:mb-8 font-bold text-white">THE<br>STACK</h2>
                     <p class="font-sys text-sm text-neutral-300 leading-relaxed max-w-xs">
                         Precision tooling for high-performance environments. I prefer clarity over complexity.
@@ -521,9 +502,7 @@
             <div class="md:col-span-8 grid grid-cols-1 gap-2 bg-white/10 border border-white/10">
                 <!-- Stack Item 1 -->
                 <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <span class="card-bg-num">01</span>
                     <div class="card-content">
-                        <div class="absolute top-4 right-4 font-sys text-xs text-neutral-400 group-hover:text-white transition-colors">SYS.01</div>
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">SVELTE / SVELTEKIT</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Reactive primitives. No VDOM overhead.</p>
@@ -532,9 +511,7 @@
 
                 <!-- Stack Item 2 -->
                 <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <span class="card-bg-num">02</span>
                     <div class="card-content">
-                        <div class="absolute top-4 right-4 font-sys text-xs text-neutral-400 group-hover:text-white transition-colors">SYS.02</div>
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">REACT</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Enterprise-grade component ecosystems.</p>
@@ -543,9 +520,7 @@
 
                 <!-- Stack Item 3 -->
                 <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <span class="card-bg-num">03</span>
                     <div class="card-content">
-                        <div class="absolute top-4 right-4 font-sys text-xs text-neutral-400 group-hover:text-white transition-colors">SYS.03</div>
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">DENO</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Secure runtime. Edge-native deployments.</p>
@@ -554,23 +529,28 @@
 
                 <!-- Stack Item 4 -->
                 <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <span class="card-bg-num">04</span>
                     <div class="card-content">
-                        <div class="absolute top-4 right-4 font-sys text-xs text-neutral-400 group-hover:text-white transition-colors">SYS.04</div>
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">AI AGENTS</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
-                        <p class="font-sys text-xs text-neutral-300">LLM Integration, LangChain orchestration.</p>
+                        <p class="font-sys text-xs text-neutral-300">LLM Integration, AI SDK orchestration.</p>
                     </div>
                 </div>
 
                 <!-- Stack Item 5: GSAP -->
                 <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <span class="card-bg-num">05</span>
                     <div class="card-content">
-                        <div class="absolute top-4 right-4 font-sys text-xs text-neutral-400 group-hover:text-white transition-colors">SYS.05</div>
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">GSAP</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Scroll-driven timelines & cinematic motion.</p>
+                    </div>
+                </div>
+
+                <!-- Stack Item 6: Cloudflare Services -->
+                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
+                    <div class="card-content">
+                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">CLOUDFLARE SERVICES</h3>
+                        <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
+                        <p class="font-sys text-xs text-neutral-300">Durable Objects, D1, R2, Workers.</p>
                     </div>
                 </div>
             </div>
@@ -578,25 +558,28 @@
     </section>
 
 
-    <!-- WORK / OPERATIONS -->
-    <section id="work" class="py-24 md:py-32 px-4 md:px-20">
+    <!-- PROJECTS -->
+    <section id="projects" class="py-24 md:py-32 px-4 md:px-20">
         <div class="max-w-[1600px] mx-auto">
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 md:mb-20 border-b border-white/10 pb-4">
-                <h2 class="font-display text-3xl md:text-6xl font-bold text-white">OPERATIONS</h2>
-                <span class="font-sys text-[10px] md:text-xs tracking-widest mt-2 md:mt-0 text-accent" style="color: {accentColor}; transition: color 1s ease;">/// SELECTED WORKS</span>
+                <h2 class="font-display text-3xl md:text-6xl font-bold text-white">PROJECTS</h2>
+                <span class="font-sys text-[10px] md:text-xs tracking-widest mt-2 md:mt-0 text-accent" style="color: {accentColor}; transition: color 1s ease;">/// SELECTED PROJECTS</span>
             </div>
             
             <!-- svelte-ignore a11y_no_static_element_interactions -->
             <div class="flex flex-col">
                 <!-- Project Row 1 -->
-                <div 
-                    class="project-row py-10 md:py-12 border-b border-white/5 group relative" 
-                    onmouseenter={(e) => handleProjectRowEnter(e, 'https://placehold.co/400')}
+                <a 
+                    href="https://doccius.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="project-row py-10 md:py-12 border-b border-white/5 group relative block no-underline" 
+                    onmouseenter={(e) => handleProjectRowEnter(e, '/doccius-preview.png')}
                     onmouseleave={handleProjectRowLeave}
                     onmousemove={handleProjectRowMove}
                 >
                     <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
-                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">TO ADD (1)</h3>
+                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">DOCCIUS</h3>
                         <span 
                             class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
                             style="color: {accentColor}; transition: color 0.3s ease;"
@@ -604,17 +587,20 @@
                             onmouseleave={handleButtonLeave}
                         >VIEW CASE STUDY</span>
                     </div>
-                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">SvelteKit / D3.js / Postgres</div>
-                </div>
+                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Doccius, a document collaboration platform.</div>
+                </a>
                 <!-- Project Row 2 -->
-                <div 
-                    class="project-row py-10 md:py-12 border-b border-white/5 group relative" 
-                    onmouseenter={(e) => handleProjectRowEnter(e, 'https://placehold.co/400')}
+                <a 
+                    href="https://microfy.isbhargav.me"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="project-row py-10 md:py-12 border-b border-white/5 group relative block no-underline" 
+                    onmouseenter={(e) => handleProjectRowEnter(e, '/microfy-preview.png')}
                     onmouseleave={handleProjectRowLeave}
                     onmousemove={handleProjectRowMove}
                 >
                     <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
-                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">TO ADD (2)</h3>
+                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">MICROFY</h3>
                         <span 
                             class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
                             style="color: {accentColor}; transition: color 0.3s ease;"
@@ -622,17 +608,20 @@
                             onmouseleave={handleButtonLeave}
                         >VIEW CASE STUDY</span>
                     </div>
-                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Node / LangChain / OpenAI</div>
-                </div>
+                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Microfy, an in-browser image optimization and compression engine, totally private and secure.</div>
+                </a>
                 <!-- Project Row 3 -->
-                <div 
-                    class="project-row py-10 md:py-12 border-b border-white/5 group relative" 
-                    onmouseenter={(e) => handleProjectRowEnter(e, 'https://placehold.co/400')}
+                <a 
+                    href="https://shoplox.isbhargav.me"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="project-row py-10 md:py-12 border-b border-white/5 group relative block no-underline" 
+                    onmouseenter={(e) => handleProjectRowEnter(e, '/shoplox-preview.png')}
                     onmouseleave={handleProjectRowLeave}
                     onmousemove={handleProjectRowMove}
                 >
                     <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
-                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">TO ADD (3)</h3>
+                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">SHOPLOX</h3>
                         <span 
                             class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
                             style="color: {accentColor}; transition: color 0.3s ease;"
@@ -640,8 +629,8 @@
                             onmouseleave={handleButtonLeave}
                         >VIEW CASE STUDY</span>
                     </div>
-                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">React / Three.js / Stripe</div>
-                </div>
+                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Shoplox, an AI shopping agent, where you can ask questions, queries and agent also tracks prices in realtime for you.</div>
+                </a>
             </div>
         </div>
     </section>
@@ -649,7 +638,6 @@
 
     <!-- CONTACT -->
     <section id="contact" class="min-h-[80vh] flex flex-col justify-center items-center relative px-4">
-        <p class="font-sys text-[10px] md:text-xs tracking-[0.3em] mb-8 text-accent" style="color: {accentColor}; transition: color 1s ease;">/// INITIALIZE CONTACT</p>
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="group relative block text-center cursor-pointer" onclick={handleContactClick} onkeydown={(e) => e.key === 'Enter' && handleContactClick()} role="button" tabindex="0">
             <div class="mask-container">
@@ -659,7 +647,7 @@
                 <h2 class="mask-child font-display font-bold text-[11vw] md:text-[10vw] leading-none text-neutral-400 group-hover:text-white transition-colors duration-500">BHARGAV</h2>
             </div>
             <div class="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 gap-3 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300 z-20 contact-tooltip">
-                <a href="mailto:hello@bhargav.dev" class="tooltip-btn" onclick={(e) => e.stopPropagation()}>MAIL <span class="text-xs transform -rotate-45 group-hover:rotate-0 transition-transform">➜</span></a>
+                <a href="mailto:bhargavj2804@gmail.com" class="tooltip-btn" onclick={(e) => e.stopPropagation()}>MAIL <span class="text-xs transform -rotate-45 group-hover:rotate-0 transition-transform">➜</span></a>
                 <button type="button" onclick={copyEmail} class="tooltip-btn">COPY <span class="text-xs">❐</span></button>
             </div>
         </div>
@@ -678,7 +666,7 @@
 <dialog id="contact-dialog" class="backdrop:bg-black/50" bind:this={contactDialog}>
     <div class="flex flex-col gap-6 text-center">
         <div class="font-sys text-xs tracking-[0.2em] text-accent border-b border-white/10 pb-4" style="color: {accentColor}; transition: color 1s ease;">CONTACT OPTIONS</div>
-        <a href="mailto:hello@bhargav.dev" class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">OPEN MAIL APP <span>➜</span></a>
+        <a href="mailto:bhargavj2804@gmail.com" class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">OPEN MAIL APP <span>➜</span></a>
         <button onclick={copyEmail} class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">COPY ADDRESS <span>❐</span></button>
         <button onclick={closeContactDialog} class="mt-4 font-sys text-xs text-neutral-500 uppercase hover:text-white transition-colors">[ CLOSE ]</button>
     </div>
@@ -725,7 +713,7 @@
     .project-preview-wrapper {
         position: fixed;
         top: 0; left: 0;
-        width: 400px; height: 260px;
+        width: 624px; height: 300px;
         z-index: 100;
         pointer-events: none;
         opacity: 0;
@@ -742,13 +730,14 @@
         width: 100%; height: 100%;
         position: relative;
         overflow: hidden;
-        background: #111;
+        background: transparent;
     }
 
     .project-preview-inner img {
         width: 100%; height: 100%;
-        object-fit: cover;
-        transform: scale(1.1);
+        object-fit: contain;
+        object-position: center;
+        transform: scale(1);
         will-change: transform;
     }
 
@@ -853,23 +842,7 @@
 
     .case-study-btn { position: relative; z-index: 60; cursor: pointer; pointer-events: auto; }
 
-    /* --- WATERMARK & CARD STYLES --- */
-    .card-bg-num {
-        position: absolute;
-        bottom: -20px;
-        right: -10px;
-        font-family: 'Unbounded';
-        font-size: 8rem;
-        color: rgba(255,255,255,0.03);
-        font-weight: 900;
-        pointer-events: none;
-        line-height: 1;
-        z-index: 0;
-        transition: color 0.5s ease;
-    }
-    :global(.group:hover) .card-bg-num {
-        color: rgba(255,255,255,0.06);
-    }
+
     .card-content {
         position: relative;
         z-index: 10;

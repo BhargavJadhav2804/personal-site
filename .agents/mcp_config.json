@@ -1,0 +1,24 @@
+{
+	"mcpServers": {
+		"svelte": {
+			"url": "https://mcp.svelte.dev/mcp",
+			"type": "http"
+		},
+		"cloudflare-docs": {
+			"url": "https://docs.mcp.cloudflare.com/mcp",
+			"type": "http"
+		},
+		"better-auth": {
+			"url": "https://mcp.better-auth.com/mcp",
+			"type": "http"
+		},
+		"posthog": {
+			"type": "http",
+			"url": "https://mcp.posthog.com/mcp?features=docs,events",
+			"headers": {
+				"Authorization": "Bearer phx_LSuhPMprK9j4FGGXXceLTBCBcmbbQUmiD9VB6x3aEeZDpSxb",
+				"x-posthog-read-only": "true"
+			}
+		}
+	}
+}
