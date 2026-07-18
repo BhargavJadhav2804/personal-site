@@ -720,16 +720,16 @@
                 </a>
                 <!-- Project Row 3 -->
                 <a 
-                    href="https://shoplox.isbhargav.me"
+                    href="https://rewarder.isbhargav.me/"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="project-row py-10 md:py-12 border-b border-white/5 group relative block no-underline" 
-                    onmouseenter={(e) => handleProjectRowEnter(e, '/shoplox-preview.png')}
+                    onmouseenter={(e) => handleProjectRowEnter(e, '/rewarder-preview.png')}
                     onmouseleave={handleProjectRowLeave}
                     onmousemove={handleProjectRowMove}
                 >
                     <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
-                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">SHOPLOX</h3>
+                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">CANTEEN REWARDER</h3>
                         <span 
                             class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
                             style="color: {accentColor}; transition: color 0.3s ease;"
@@ -737,7 +737,28 @@
                             onmouseleave={handleButtonLeave}
                         >VIEW CASE STUDY</span>
                     </div>
-                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Shoplox, an AI shopping agent, where you can ask questions, queries and agent also tracks prices in realtime for you.</div>
+                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Canteen Rewarder, a loyalty reward program web application integrated in college canteens.</div>
+                </a>
+                <!-- Project Row 4 -->
+                <a 
+                    href="https://canteen-forecast.isbhargav.me/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="project-row py-10 md:py-12 border-b border-white/5 group relative block no-underline" 
+                    onmouseenter={(e) => handleProjectRowEnter(e, '/canteen-forecast-preview.png')}
+                    onmouseleave={handleProjectRowLeave}
+                    onmousemove={handleProjectRowMove}
+                >
+                    <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
+                        <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">CANTEEN FORECAST</h3>
+                        <span 
+                            class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
+                            style="color: {accentColor}; transition: color 0.3s ease;"
+                            onmouseenter={handleButtonEnter}
+                            onmouseleave={handleButtonLeave}
+                        >VIEW CASE STUDY</span>
+                    </div>
+                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Canteen Forecast, a machine learning demand forecasting engine for college canteens.</div>
                 </a>
             </div>
         </div>
