@@ -38,6 +38,7 @@
     let hoveringButton = $state(false);
     let isScrolling = $state(false);
     let showFlowFeedback = $state(false);
+    let isCopied = $state(false);
 
     const speeds = [1.0, 2.0, 4.0, 0.5];
     const labels = ['100%', '200%', '400%', '50%'];
@@ -142,13 +143,11 @@
     function copyEmail(e: MouseEvent) {
         e.stopPropagation();
         navigator.clipboard.writeText('bhargavj2804@gmail.com').then(() => {
-            const target = e.currentTarget as HTMLElement;
-            const originalText = target.innerText;
-            target.innerText = 'COPIED!';
+            isCopied = true;
             setTimeout(() => {
-                target.innerHTML = window.innerWidth < 768 ? 'COPY ADDRESS <span>❐</span>' : 'COPY <span class="text-xs">❐</span>';
+                isCopied = false;
                 if (window.innerWidth < 768) closeContactDialog();
-            }, 1500);
+            }, 2000);
         });
     }
 
@@ -695,7 +694,7 @@
                             onmouseleave={handleButtonLeave}
                         >VIEW CASE STUDY</span>
                     </div>
-                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Doccius, a document collaboration platform.</div>
+                    <div class="font-sys text-sm text-neutral-200 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Doccius, a document collaboration platform.</div>
                 </a>
                 <!-- Project Row 2 -->
                 <a 
@@ -716,7 +715,7 @@
                             onmouseleave={handleButtonLeave}
                         >VIEW CASE STUDY</span>
                     </div>
-                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Microfy, an in-browser image optimization and compression engine, totally private and secure.</div>
+                    <div class="font-sys text-sm text-neutral-200 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Microfy, an in-browser image optimization and compression engine, totally private and secure.</div>
                 </a>
                 <!-- Project Row 3 -->
                 <a 
@@ -737,7 +736,7 @@
                             onmouseleave={handleButtonLeave}
                         >VIEW CASE STUDY</span>
                     </div>
-                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Canteen Rewarder, a loyalty reward program web application integrated in college canteens.</div>
+                    <div class="font-sys text-sm text-neutral-200 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Canteen Rewarder, a loyalty reward program web application integrated in college canteens.</div>
                 </a>
                 <!-- Project Row 4 -->
                 <a 
@@ -758,7 +757,7 @@
                             onmouseleave={handleButtonLeave}
                         >VIEW CASE STUDY</span>
                     </div>
-                    <div class="font-sys text-xs text-neutral-400 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Canteen Forecast, a machine learning demand forecasting engine for college canteens.</div>
+                    <div class="font-sys text-sm text-neutral-200 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Canteen Forecast, a machine learning demand forecasting engine for college canteens.</div>
                 </a>
             </div>
         </div>
@@ -777,7 +776,13 @@
             </div>
             <div class="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 gap-3 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300 z-20 contact-tooltip">
                 <a href="mailto:bhargavj2804@gmail.com" class="tooltip-btn" onclick={(e) => e.stopPropagation()}>MAIL <span class="text-xs transform -rotate-45 group-hover:rotate-0 transition-transform">➜</span></a>
-                <button type="button" onclick={copyEmail} class="tooltip-btn">COPY <span class="text-xs">❐</span></button>
+                <button type="button" onclick={copyEmail} class="tooltip-btn">
+                    {#if isCopied}
+                        COPIED! <span class="text-xs">✓</span>
+                    {:else}
+                        COPY <span class="text-xs">❐</span>
+                    {/if}
+                </button>
             </div>
         </div>
         <div class="absolute bottom-10 w-full px-6 md:px-8 flex justify-between items-end border-t border-white/10 pt-6">
@@ -796,7 +801,13 @@
     <div class="flex flex-col gap-6 text-center">
         <div class="font-sys text-xs tracking-[0.2em] text-accent border-b border-white/10 pb-4" style="color: {accentColor}; transition: color 1s ease;">CONTACT OPTIONS</div>
         <a href="mailto:bhargavj2804@gmail.com" class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">OPEN MAIL APP <span>➜</span></a>
-        <button onclick={copyEmail} class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">COPY ADDRESS <span>❐</span></button>
+        <button onclick={copyEmail} class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">
+            {#if isCopied}
+                COPIED! <span>✓</span>
+            {:else}
+                COPY ADDRESS <span>❐</span>
+            {/if}
+        </button>
         <button onclick={closeContactDialog} class="mt-4 font-sys text-xs text-neutral-500 uppercase hover:text-white transition-colors">[ CLOSE ]</button>
     </div>
 </dialog>
