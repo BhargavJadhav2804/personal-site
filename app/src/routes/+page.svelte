@@ -39,6 +39,7 @@
     let isScrolling = $state(false);
     let showFlowFeedback = $state(false);
     let isCopied = $state(false);
+    let showThemeTooltip = $state(false);
 
     const speeds = [1.0, 2.0, 4.0, 0.5];
     const labels = ['100%', '200%', '400%', '50%'];
@@ -116,11 +117,20 @@
         }, 2000);
     }
 
+    function dismissTooltip() {
+        showThemeTooltip = false;
+        localStorage.setItem('theme_tooltip_shown', 'true');
+    }
+
     function setTheme(themeKey: ThemeKey) {
         activeTheme = themeKey;
         const t = themes[themeKey];
         document.documentElement.style.setProperty('--accent-main', t.accent);
         
+        if (showThemeTooltip) {
+            dismissTooltip();
+        }
+
         if (uniforms) {
             gsap.to(uniforms.uColor1.value, { x: t.color1.x, y: t.color1.y, z: t.color1.z, duration: 1.5 });
             gsap.to(uniforms.uColor2.value, { x: t.color2.x, y: t.color2.y, z: t.color2.z, duration: 1.5 });
@@ -483,6 +493,12 @@
         initAnimations();
         animatePreview();
 
+        // Show theme selection tooltip on first visit
+        const tooltipShown = localStorage.getItem('theme_tooltip_shown');
+        if (!tooltipShown) {
+            showThemeTooltip = true;
+        }
+
         if (window.innerWidth > 768) {
             window.addEventListener('scroll', handleScroll);
         }
@@ -533,7 +549,16 @@
             <div class="flex gap-3 border-l border-white/10 pl-6 lg:pl-8">
                 <button aria-label="toggle-gas-btn" data-tooltip="toxic" class="theme-btn {activeTheme === 'toxic' ? 'active' : ''}" style="background-color: #00ff41;" onclick={() => setTheme('toxic')}></button>
                 <button aria-label="toggle-gas-btn" data-tooltip="cyber" class="theme-btn {activeTheme === 'cyber' ? 'active' : ''}" style="background-color: #00f0ff;" onclick={() => setTheme('cyber')}></button>
-                <button aria-label="toggle-gas-btn" data-tooltip="cosmic" class="theme-btn {activeTheme === 'cosmic' ? 'active' : ''}" style="background-color: #d946ef;" onclick={() => setTheme('cosmic')}></button>
+                <button aria-label="toggle-gas-btn" data-tooltip="cosmic" class="theme-btn {activeTheme === 'cosmic' ? 'active' : ''}" style="background-color: #d946ef;" onclick={() => setTheme('cosmic')}>
+                    {#if showThemeTooltip}
+                        <!-- Desktop Tooltip -->
+                        <div role="presentation" onclick={(e) => e.stopPropagation()} class="theme-popover absolute top-[28px] left-1/2 -translate-x-1/2 z-[1100] px-4 py-2 rounded-lg border border-accent/30 text-white font-sys text-[11px] tracking-wider uppercase backdrop-blur-md bg-black/95 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.8)] flex items-center gap-2.5 whitespace-nowrap" style="border-color: {accentColor};">
+                            <div class="popover-arrow absolute bottom-full left-1/2 -translate-x-1/2 w-0 h-0 border-8 border-transparent border-b-black/95"></div>
+                            <div class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" style="background-color: {accentColor};"></div>
+                            <span>Switch gas colors!</span>
+                        </div>
+                    {/if}
+                </button>
                 <button aria-label="toggle-gas-btn" data-tooltip="solar" class="theme-btn {activeTheme === 'solar' ? 'active' : ''}" style="background-color: #fb923c;" onclick={() => setTheme('solar')}></button>
                 <button aria-label="toggle-gas-btn" data-tooltip="vapor" class="theme-btn {activeTheme === 'vapor' ? 'active' : ''}" style="background-color: #2dd4bf;" onclick={() => setTheme('vapor')}></button>
             </div>
@@ -559,7 +584,16 @@
         <div class="flex gap-6">
             <button aria-label="toggle-gas" class="theme-btn w-6 h-6 {activeTheme === 'toxic' ? 'active' : ''}" style="background-color: #00ff41;" onclick={() => setTheme('toxic')}></button>
             <button aria-label="toggle-gas" class="theme-btn w-6 h-6 {activeTheme === 'cyber' ? 'active' : ''}" style="background-color: #00f0ff;" onclick={() => setTheme('cyber')}></button>
-            <button aria-label="toggle-gas" class="theme-btn w-6 h-6 {activeTheme === 'cosmic' ? 'active' : ''}" style="background-color: #d946ef;" onclick={() => setTheme('cosmic')}></button>
+            <button aria-label="toggle-gas" class="theme-btn w-6 h-6 {activeTheme === 'cosmic' ? 'active' : ''}" style="background-color: #d946ef;" onclick={() => setTheme('cosmic')}>
+                {#if showThemeTooltip}
+                    <!-- Mobile Tooltip -->
+                    <div role="presentation" onclick={(e) => e.stopPropagation()} class="theme-popover absolute top-[38px] left-1/2 -translate-x-1/2 z-[1100] px-4 py-2 rounded-lg border border-accent/30 text-white font-sys text-[11px] tracking-wider uppercase backdrop-blur-md bg-black/95 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.8)] flex items-center gap-2.5 whitespace-nowrap" style="border-color: {accentColor};">
+                        <div class="popover-arrow absolute bottom-full left-1/2 -translate-x-1/2 w-0 h-0 border-8 border-transparent border-b-black/95"></div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" style="background-color: {accentColor};"></div>
+                        <span>Switch gas colors!</span>
+                    </div>
+                {/if}
+            </button>
             <button aria-label="toggle-gas" class="theme-btn w-6 h-6 {activeTheme === 'solar' ? 'active' : ''}" style="background-color: #fb923c;" onclick={() => setTheme('solar')}></button>
             <button aria-label="toggle-gas" class="theme-btn w-6 h-6 {activeTheme === 'vapor' ? 'active' : ''}" style="background-color: #2dd4bf;" onclick={() => setTheme('vapor')}></button>
         </div>
@@ -619,7 +653,7 @@
                 <!-- Stack Item 2 -->
                 <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
                     <div class="card-content">
-                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">REACT</h3>
+                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">REACT / NEXT.JS</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Enterprise-grade component ecosystems.</p>
                     </div>
@@ -685,14 +719,8 @@
                     onmouseleave={handleProjectRowLeave}
                     onmousemove={handleProjectRowMove}
                 >
-                    <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
+                    <div class="relative z-10 mix-blend-difference">
                         <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">DOCCIUS</h3>
-                        <span 
-                            class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
-                            style="color: {accentColor}; transition: color 0.3s ease;"
-                            onmouseenter={handleButtonEnter}
-                            onmouseleave={handleButtonLeave}
-                        >VIEW CASE STUDY</span>
                     </div>
                     <div class="font-sys text-sm text-neutral-200 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Doccius, a document collaboration platform.</div>
                 </a>
@@ -706,14 +734,8 @@
                     onmouseleave={handleProjectRowLeave}
                     onmousemove={handleProjectRowMove}
                 >
-                    <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
+                    <div class="relative z-10 mix-blend-difference">
                         <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">MICROFY</h3>
-                        <span 
-                            class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
-                            style="color: {accentColor}; transition: color 0.3s ease;"
-                            onmouseenter={handleButtonEnter}
-                            onmouseleave={handleButtonLeave}
-                        >VIEW CASE STUDY</span>
                     </div>
                     <div class="font-sys text-sm text-neutral-200 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Microfy, an in-browser image optimization and compression engine, totally private and secure.</div>
                 </a>
@@ -727,14 +749,8 @@
                     onmouseleave={handleProjectRowLeave}
                     onmousemove={handleProjectRowMove}
                 >
-                    <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
+                    <div class="relative z-10 mix-blend-difference">
                         <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">CANTEEN REWARDER</h3>
-                        <span 
-                            class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
-                            style="color: {accentColor}; transition: color 0.3s ease;"
-                            onmouseenter={handleButtonEnter}
-                            onmouseleave={handleButtonLeave}
-                        >VIEW CASE STUDY</span>
                     </div>
                     <div class="font-sys text-sm text-neutral-200 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Canteen Rewarder, a loyalty reward program web application integrated in college canteens.</div>
                 </a>
@@ -748,14 +764,8 @@
                     onmouseleave={handleProjectRowLeave}
                     onmousemove={handleProjectRowMove}
                 >
-                    <div class="flex flex-col md:flex-row md:items-baseline justify-between relative z-10 mix-blend-difference">
+                    <div class="relative z-10 mix-blend-difference">
                         <h3 class="font-display text-3xl md:text-6xl text-neutral-200 group-hover:text-white transition-colors duration-300 pointer-events-none">CANTEEN FORECAST</h3>
-                        <span 
-                            class="case-study-btn font-sys text-xs text-neutral-500 mt-2 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent hover:text-white" 
-                            style="color: {accentColor}; transition: color 0.3s ease;"
-                            onmouseenter={handleButtonEnter}
-                            onmouseleave={handleButtonLeave}
-                        >VIEW CASE STUDY</span>
                     </div>
                     <div class="font-sys text-sm text-neutral-200 mt-3 md:mt-4 group-hover:text-white transition-colors pointer-events-none">Canteen Forecast, a machine learning demand forecasting engine for college canteens.</div>
                 </a>
@@ -1072,5 +1082,21 @@
             opacity: 1; 
             transform: translate(-50%, -50%) scale(1); 
         } 
+    }
+
+    /* Theme Popover Animation */
+    .theme-popover {
+        animation: popover-bounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    
+    @keyframes popover-bounce {
+        from {
+            opacity: 0;
+            transform: translate(-50%, 15px);
+        }
+        to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
     }
 </style>
