@@ -29,14 +29,23 @@
     };
 
     // State using Svelte 5 runes
-    let mouseX = $state(0);
-    let mouseY = $state(0);
+    // Non-reactive perf vars (never read in template -> plain lets, skip reactivity overhead)
+    let mouseX = 0;
+    let mouseY = 0;
     let isMobileMenuOpen = $state(false);
     let currentSpeedIndex = $state(0);
     let currentSpeed = $state(1.0);
-    let hoveredRow: EventTarget | null = $state(null);
-    let hoveringButton = $state(false);
-    let isScrolling = $state(false);
+    let hoveredRow: EventTarget | null = null;
+    let hoveringButton = false;
+    let isScrolling = false;
+
+    // WebGL render scale: buffer rendered at 75% of CSS pixels.
+    // st coords normalized by buffer size -> shader output identical, ~44% fewer pixels.
+    const RENDER_SCALE = 0.75;
+
+    // Cached viewport dims (avoid per-frame layout reads)
+    let viewportW = 0;
+    let viewportH = 0;
     let showFlowFeedback = $state(false);
     let isCopied = $state(false);
     let showThemeTooltip = $state(false);
@@ -99,6 +108,15 @@
         targetY = e.clientY;
     }
 
+    // Mouse left window / window blurred -> reset trackers. Else re-entry = teleport = velocity spike = flash gust.
+    function handleMouseOut(e?: MouseEvent | FocusEvent) {
+        if (e && 'relatedTarget' in e && e.relatedTarget) return;
+        lerpedMouse.set(0, 0);
+        mouseVelocity.set(0, 0);
+        prevMouseX = 0;
+        prevMouseY = 0;
+    }
+
     function toggleMobileMenu() {
         isMobileMenuOpen = !isMobileMenuOpen;
     }
@@ -152,7 +170,7 @@
 
     function copyEmail(e: MouseEvent) {
         e.stopPropagation();
-        navigator.clipboard.writeText('bhargavj2804@gmail.com').then(() => {
+        navigator.clipboard.writeText('contact@isbhargav.me').then(() => {
             isCopied = true;
             setTimeout(() => {
                 isCopied = false;
@@ -295,6 +313,13 @@
             requestAnimationFrame(animatePreview);
             return;
         }
+
+        // Skip math when preview hidden or no scroll state wired yet
+        if (previewWrapper.style.opacity === '' || previewWrapper.style.opacity === '0') {
+            previewWrapper.style.transform = `translate(${targetX}px, ${targetY}px) translate(-50%, -50%)`;
+            requestAnimationFrame(animatePreview);
+            return;
+        }
         
         currentX = lerp(currentX, targetX, 0.1);
         currentY = lerp(currentY, targetY, 0.1);
@@ -306,11 +331,7 @@
         const speed = Math.sqrt(vx*vx + vy*vy);
         const scaleStr = Math.min(speed * 0.005, 0.15); 
         
-        if (previewWrapper.style.opacity === '' || previewWrapper.style.opacity === '0') {
-            previewWrapper.style.transform = `translate(${targetX}px, ${targetY}px) translate(-50%, -50%)`;
-        } else {
-            previewWrapper.style.transform = `translate(${currentX}px, ${currentY}px) translate(-50%, -50%) skew(${skewX}deg, ${skewY}deg) scale(${1 + scaleStr})`;
-        }
+        previewWrapper.style.transform = `translate(${currentX}px, ${currentY}px) translate(-50%, -50%) skew(${skewX}deg, ${skewY}deg) scale(${1 + scaleStr})`;
         
         if (previewImg) {
             previewImg.style.transform = `translate(${-vx * 2}px, ${-vy * 2}px) scale(1)`;
@@ -323,8 +344,12 @@
 
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        // alpha:false -> opaque canvas (plane covers viewport), skips page blending each frame.
+        // powerPreference:'high-performance' -> dGPU request. RENDER_SCALE -> smaller buffer.
+        renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(RENDER_SCALE);
         renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x030303, 1);
         canvasContainer.appendChild(renderer.domElement);
 
         const vertexShader = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
@@ -358,10 +383,12 @@
                 float dist = length(dir);
                 
                 // Fluid/gas interaction calculation
-                float mForce = smoothstep(0.28, 0.0, dist); 
+                // Slow-moving noise wobbles effective radius -> organic blob edge instead of perfect circle
+                float wobble = noise(st * 4.0 + uTime * 0.15) - 0.5;
+                float mForce = smoothstep(0.28, 0.0, dist + wobble * 0.06); 
                 
-                // Swirl based on mouse speed
-                float speed = length(uVelocity);
+                // Swirl based on mouse speed (capped -> spike guard, never hits normal range)
+                float speed = min(length(uVelocity), 0.75);
                 vec2 swirl = vec2(-dir.y, dir.x) * speed * mForce * 0.45;
                 
                 // Directional drag
@@ -393,7 +420,7 @@
         const t = themes.toxic;
         uniforms = {
             uTime: { value: 0.0 },
-            uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+            uResolution: { value: new THREE.Vector2(window.innerWidth * RENDER_SCALE, window.innerHeight * RENDER_SCALE) },
             uMouse: { value: new THREE.Vector2(0.0, 0.0) },
             uVelocity: { value: new THREE.Vector2(0.0, 0.0) },
             uColor1: { value: new THREE.Vector3(t.color1.x, t.color1.y, t.color1.z) },
@@ -415,13 +442,14 @@
     function animateThree() {
         if (!clock || !uniforms || !renderer || !scene || !camera) return;
         
-        const delta = clock.getDelta();
+        // Delta clamp -> tab-switch/hiccup no longer causes uTime jump (noise "teleport" glitch)
+        const delta = Math.min(clock.getDelta(), 0.05);
         timeAccumulator += delta * currentSpeed;
         uniforms.uTime.value = timeAccumulator;
 
         // Dynamic mouse smoothing
         const targetX = mouseX;
-        const targetY = window.innerHeight - mouseY;
+        const targetY = viewportH - mouseY;
         
         if (lerpedMouse.x === 0 && lerpedMouse.y === 0) {
             lerpedMouse.set(targetX, targetY);
@@ -433,7 +461,7 @@
         }
 
         // Resolution-independent velocity calculation
-        const h = window.innerHeight || 1;
+        const h = viewportH || 1;
         const vx = (targetX - prevMouseX) / h;
         const vy = (targetY - prevMouseY) / h;
 
@@ -443,7 +471,7 @@
         prevMouseX = targetX;
         prevMouseY = targetY;
 
-        uniforms.uMouse.value.copy(lerpedMouse);
+        uniforms.uMouse.value.set(lerpedMouse.x * RENDER_SCALE, lerpedMouse.y * RENDER_SCALE);
         uniforms.uVelocity.value.copy(mouseVelocity);
 
         renderer.render(scene, camera);
@@ -452,12 +480,12 @@
 
     function handleResize() {
         if (!camera || !renderer || !uniforms) return;
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+        const w = (viewportW = window.innerWidth);
+        const h = (viewportH = window.innerHeight);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-        uniforms.uResolution.value.set(w, h);
+        uniforms.uResolution.value.set(w * RENDER_SCALE, h * RENDER_SCALE);
     }
 
     // Track if initial animation has completed
@@ -500,14 +528,20 @@
         }
 
         if (window.innerWidth > 768) {
-            window.addEventListener('scroll', handleScroll);
+            window.addEventListener('scroll', handleScroll, { passive: true });
         }
 
+        viewportW = window.innerWidth;
+        viewportH = window.innerHeight;
         window.addEventListener('resize', handleResize);
+        document.addEventListener('mouseout', handleMouseOut);
+        window.addEventListener('blur', handleMouseOut);
 
         return () => {
             window.removeEventListener('scroll', handleScroll);
             window.removeEventListener('resize', handleResize);
+            document.removeEventListener('mouseout', handleMouseOut);
+            window.removeEventListener('blur', handleMouseOut);
         };
     });
 </script>
@@ -686,7 +720,25 @@
                     </div>
                 </div>
 
-                <!-- Stack Item 6: Cloudflare Services -->
+                <!-- Stack Item 6: Rust -->
+                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
+                    <div class="card-content">
+                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">RUST</h3>
+                        <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
+                        <p class="font-sys text-xs text-neutral-300">Memory-safe CLIs, WASM modules, high-perf services.</p>
+                    </div>
+                </div>
+
+                <!-- Stack Item 7: Go -->
+                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
+                    <div class="card-content">
+                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">GO</h3>
+                        <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
+                        <p class="font-sys text-xs text-neutral-300">Concurrent APIs, distributed services, cloud tooling.</p>
+                    </div>
+                </div>
+
+                <!-- Stack Item 8: Cloudflare Services -->
                 <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
                     <div class="card-content">
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">CLOUDFLARE SERVICES</h3>
@@ -785,7 +837,7 @@
                 <h2 class="mask-child font-display font-bold text-[11vw] md:text-[10vw] leading-none text-neutral-400 group-hover:text-white transition-colors duration-500">BHARGAV</h2>
             </div>
             <div class="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 gap-3 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300 z-20 contact-tooltip">
-                <a href="mailto:bhargavj2804@gmail.com" class="tooltip-btn" onclick={(e) => e.stopPropagation()}>MAIL <span class="text-xs transform -rotate-45 group-hover:rotate-0 transition-transform">➜</span></a>
+                <a href="mailto:contact@isbhargav.me" class="tooltip-btn" onclick={(e) => e.stopPropagation()}>MAIL <span class="text-xs transform -rotate-45 group-hover:rotate-0 transition-transform">➜</span></a>
                 <button type="button" onclick={copyEmail} class="tooltip-btn">
                     {#if isCopied}
                         COPIED! <span class="text-xs">✓</span>
@@ -798,8 +850,7 @@
         <div class="absolute bottom-10 w-full px-6 md:px-8 flex justify-between items-end border-t border-white/10 pt-6">
             <span class="font-sys text-[10px] md:text-xs text-neutral-400">© 2025 SYSTEMS</span>
             <div class="flex gap-4 md:gap-6">
-                <a href="/" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Github</a>
-                <a href="/" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Twitter</a>
+                <a href="https://github.com/BhargavJadhav2804" target="_blank" rel="noopener noreferrer" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Github</a>
             </div>
         </div>
     </section>
@@ -810,7 +861,7 @@
 <dialog id="contact-dialog" class="backdrop:bg-black/50" bind:this={contactDialog}>
     <div class="flex flex-col gap-6 text-center">
         <div class="font-sys text-xs tracking-[0.2em] text-accent border-b border-white/10 pb-4" style="color: {accentColor}; transition: color 1s ease;">CONTACT OPTIONS</div>
-        <a href="mailto:bhargavj2804@gmail.com" class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">OPEN MAIL APP <span>➜</span></a>
+        <a href="mailto:contact@isbhargav.me" class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">OPEN MAIL APP <span>➜</span></a>
         <button onclick={copyEmail} class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">
             {#if isCopied}
                 COPIED! <span>✓</span>
