@@ -141,7 +141,7 @@
 
     function copyEmail(e: MouseEvent) {
         e.stopPropagation();
-        navigator.clipboard.writeText('bhargavj2804@gmail.com').then(() => {
+        navigator.clipboard.writeText('contact@isbhargav.me').then(() => {
             const target = e.currentTarget as HTMLElement;
             const originalText = target.innerText;
             target.innerText = 'COPIED!';
@@ -653,7 +653,25 @@
                     </div>
                 </div>
 
-                <!-- Stack Item 6: Cloudflare Services -->
+                <!-- Stack Item 6: Rust -->
+                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
+                    <div class="card-content">
+                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">RUST</h3>
+                        <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
+                        <p class="font-sys text-xs text-neutral-300">Memory-safe CLIs, WASM modules, high-perf services.</p>
+                    </div>
+                </div>
+
+                <!-- Stack Item 7: Go -->
+                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
+                    <div class="card-content">
+                        <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">GO</h3>
+                        <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
+                        <p class="font-sys text-xs text-neutral-300">Concurrent APIs, distributed services, cloud tooling.</p>
+                    </div>
+                </div>
+
+                <!-- Stack Item 8: Cloudflare Services -->
                 <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
                     <div class="card-content">
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">CLOUDFLARE SERVICES</h3>
@@ -755,15 +773,14 @@
                 <h2 class="mask-child font-display font-bold text-[11vw] md:text-[10vw] leading-none text-neutral-400 group-hover:text-white transition-colors duration-500">BHARGAV</h2>
             </div>
             <div class="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 gap-3 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300 z-20 contact-tooltip">
-                <a href="mailto:bhargavj2804@gmail.com" class="tooltip-btn" onclick={(e) => e.stopPropagation()}>MAIL <span class="text-xs transform -rotate-45 group-hover:rotate-0 transition-transform">➜</span></a>
+                <a href="mailto:contact@isbhargav.me" class="tooltip-btn" onclick={(e) => e.stopPropagation()}>MAIL <span class="text-xs transform -rotate-45 group-hover:rotate-0 transition-transform">➜</span></a>
                 <button type="button" onclick={copyEmail} class="tooltip-btn">COPY <span class="text-xs">❐</span></button>
             </div>
         </div>
         <div class="absolute bottom-10 w-full px-6 md:px-8 flex justify-between items-end border-t border-white/10 pt-6">
             <span class="font-sys text-[10px] md:text-xs text-neutral-400">© 2025 SYSTEMS</span>
             <div class="flex gap-4 md:gap-6">
-                <a href="/" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Github</a>
-                <a href="/" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Twitter</a>
+                <a href="https://github.com/BhargavJadhav2804" target="_blank" rel="noopener noreferrer" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Github</a>
             </div>
         </div>
     </section>
@@ -774,7 +791,7 @@
 <dialog id="contact-dialog" class="backdrop:bg-black/50" bind:this={contactDialog}>
     <div class="flex flex-col gap-6 text-center">
         <div class="font-sys text-xs tracking-[0.2em] text-accent border-b border-white/10 pb-4" style="color: {accentColor}; transition: color 1s ease;">CONTACT OPTIONS</div>
-        <a href="mailto:bhargavj2804@gmail.com" class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">OPEN MAIL APP <span>➜</span></a>
+        <a href="mailto:contact@isbhargav.me" class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">OPEN MAIL APP <span>➜</span></a>
         <button onclick={copyEmail} class="font-display text-xl text-white hover-text-accent transition-colors flex items-center justify-center gap-2">COPY ADDRESS <span>❐</span></button>
         <button onclick={closeContactDialog} class="mt-4 font-sys text-xs text-neutral-500 uppercase hover:text-white transition-colors">[ CLOSE ]</button>
     </div>
