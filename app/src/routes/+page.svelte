@@ -674,10 +674,10 @@
                 </div>
             </div>
 
-            <div class="md:col-span-8 grid grid-cols-1 gap-2 bg-white/10 border border-white/10">
+            <div class="md:col-span-8 grid grid-cols-1 lg:grid-cols-2 auto-rows-fr gap-4 md:gap-5 bg-white/10 border border-white/10">
                 <!-- Stack Item 1 -->
-                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <div class="card-content">
+                <div class="bg-black/80 p-6 md:p-7 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden h-full min-h-[12rem] flex">
+                    <div class="card-content flex flex-col justify-between w-full">
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">SVELTE / SVELTEKIT</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Reactive primitives. No VDOM overhead.</p>
@@ -685,8 +685,8 @@
                 </div>
 
                 <!-- Stack Item 2 -->
-                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <div class="card-content">
+                <div class="bg-black/80 p-6 md:p-7 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden h-full min-h-[12rem] flex">
+                    <div class="card-content flex flex-col justify-between w-full">
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">REACT / NEXT.JS</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Enterprise-grade component ecosystems.</p>
@@ -694,8 +694,8 @@
                 </div>
 
                 <!-- Stack Item 3 -->
-                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <div class="card-content">
+                <div class="bg-black/80 p-6 md:p-7 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden h-full min-h-[12rem] flex">
+                    <div class="card-content flex flex-col justify-between w-full">
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">DENO / Node.js</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Secure runtime. Edge-native deployments.</p>
@@ -703,8 +703,8 @@
                 </div>
 
                 <!-- Stack Item 4 -->
-                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <div class="card-content">
+                <div class="bg-black/80 p-6 md:p-7 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden h-full min-h-[12rem] flex">
+                    <div class="card-content flex flex-col justify-between w-full">
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">AI AGENTS</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">LLM Integration, AI SDK orchestration.</p>
@@ -712,8 +712,8 @@
                 </div>
 
                 <!-- Stack Item 5: GSAP -->
-                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <div class="card-content">
+                <div class="bg-black/80 p-6 md:p-7 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden h-full min-h-[12rem] flex">
+                    <div class="card-content flex flex-col justify-between w-full">
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">GSAP</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Scroll-driven timelines & cinematic motion.</p>
@@ -721,8 +721,8 @@
                 </div>
 
                 <!-- Stack Item 6: Rust -->
-                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <div class="card-content">
+                <div class="bg-black/80 p-6 md:p-7 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden h-full min-h-[12rem] flex">
+                    <div class="card-content flex flex-col justify-between w-full">
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">RUST</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Memory-safe CLIs, WASM modules, high-perf services.</p>
@@ -730,8 +730,8 @@
                 </div>
 
                 <!-- Stack Item 7: Go -->
-                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <div class="card-content">
+                <div class="bg-black/80 p-6 md:p-7 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden h-full min-h-[12rem] flex">
+                    <div class="card-content flex flex-col justify-between w-full">
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">GO</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Concurrent APIs, distributed services, cloud tooling.</p>
@@ -739,8 +739,8 @@
                 </div>
 
                 <!-- Stack Item 8: Cloudflare Services -->
-                <div class="bg-black/80 p-8 md:p-10 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden">
-                    <div class="card-content">
+                <div class="bg-black/80 p-6 md:p-7 group hover:bg-neutral-900 transition-all duration-500 relative overflow-hidden h-full min-h-[12rem] flex">
+                    <div class="card-content flex flex-col justify-between w-full">
                         <h3 class="font-display text-2xl md:text-3xl mb-2 group-hover:translate-x-2 transition-transform duration-300 text-white">CLOUDFLARE SERVICES</h3>
                         <div class="h-px w-0 bg-accent group-hover:w-12 transition-all duration-500 mb-4" style="background-color: {accentColor};"></div>
                         <p class="font-sys text-xs text-neutral-300">Durable Objects, D1, R2, Workers.</p>
