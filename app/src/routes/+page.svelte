@@ -850,7 +850,7 @@
         <div class="absolute bottom-10 w-full px-6 md:px-8 flex justify-between items-end border-t border-white/10 pt-6">
             <span class="font-sys text-[10px] md:text-xs text-neutral-400">© 2025 SYSTEMS</span>
             <div class="flex gap-4 md:gap-6">
-                <a href="https://github.com/BhargavJadhav2804" target="_blank" rel="noopener noreferrer" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Github</a>
+                <a href="https://github.com/BhargavJadhav28" target="_blank" rel="noopener noreferrer" class="font-sys text-[10px] md:text-xs text-neutral-300 hover-text-accent uppercase transition-colors">Github</a>
             </div>
         </div>
     </section>
