@@ -704,7 +704,7 @@
                 'DOCCIUS',
                 'Doccius, a realtime multi suite collaboration platform.',
                 'doccius.app',
-                '/doccius-preview.png'
+                '/doccius_preview.png'
             )}
             {@render projectRow(
                 'MICROFY',
